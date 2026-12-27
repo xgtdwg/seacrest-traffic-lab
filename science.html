@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science &amp; Validation | Seacrest Traffic Lab</title>
+<meta name="description" content="What the Seacrest driving lesson models, which numerical checks passed, and where the simulated cars differed from recorded traffic.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1d272d;background:white;font:1rem/1.55 Arial,Helvetica,sans-serif}
+main{max-width:820px;padding:22px 22px 36px;margin:auto}
+header,footer,nav{display:flex;gap:8px 20px;justify-content:space-between;flex-wrap:wrap;align-items:baseline}
+header,footer,small,.note{font-size:.9rem;color:#51606a}
+a,summary{color:#174d79;text-underline-offset:3px}
+h1,h2,h3{line-height:1.22}
+h1{font-size:clamp(1.75rem,5vw,2.15rem);margin:1.05em 0 .45em}
+h2{font-size:1.38rem;margin:0 0 10px}
+h3{font-size:1.05rem;margin:21px 0 6px}
+p{margin:.55em 0 .9em}
+section,footer{margin-top:26px;border-top:1px solid #cbd1d5;padding-top:20px;scroll-margin-top:10px}
+nav{justify-content:flex-start;margin:17px 0 8px}
+table{width:100%;border-collapse:collapse;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:right;vertical-align:top;border-bottom:1px solid #d8dde0;padding:9px 8px}
+th{background:#f2f5f6;font-size:.92rem}th:first-child,td:first-child{text-align:left}
+.checks td,.checks th{text-align:left}.checks td:first-child{width:25%;font-weight:bold}
+details{margin:14px 0}summary{cursor:pointer;font-weight:bold;padding:4px 0}
+details[open]{border-left:2px solid #cad7e1;padding-left:14px}
+.figure{margin:10px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:88px 1fr 58px;gap:10px;align-items:center;font-size:.92rem;margin:6px 0;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:14px;background:#174d79}.bar:last-child i{background:#677881}
+.limit{border-left:3px solid #a6511b;padding-left:14px}
+code{font-size:.95em;overflow-wrap:anywhere}li{margin:.5em 0}ul{padding-left:1.2em}
+@media(max-width:520px){main{padding:16px 14px}th,td{font-size:.875rem;padding:8px 4px}nav{gap:6px 14px}.checks td:first-child{width:30%}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html">← Seacrest Traffic Lab</a><span>Tested December 27, 2026</span></header>
+<h1>Science &amp; Validation</h1>
+<p><strong>Use this lesson to practice spotting the car behind a turning vehicle.</strong> The replay can show how timing changes a simulated encounter. It can’t tell you how many seconds to wait at a real driveway.</p>
+<p>We checked the simulator’s math and compared its traffic cars with recorded driving. The cars turned too quickly on average and missed a close approach in a separate test.</p>
+<nav aria-label="On this page"><a href="#driving">Recorded driving</a><a href="#checks">Math checks</a><a href="#model">How it works</a></nav>
+<section id="driving">
+<h2>How closely did the cars match real drivers?</h2>
+<p>We tested <strong>57 clips from 16 recording sessions</strong> that we kept out of calibration. They came from <a href="https://arxiv.org/abs/2106.11810">nuPlan</a> recordings in Las Vegas, Pittsburgh and Boston. None came from Lincoln. We tested traffic cars following and turning separately. The full Exit B encounter and the Flow-Planner replay remain untested against real driving.</p>
+<h3>Time to turn right</h3>
+<div class="figure" role="img" aria-label="Average time to turn from 10 to 80 degrees across ten right turns. Recorded drivers took 3.40 seconds. Simulated drivers took 2.21 seconds.">
+<div class="bar">Recorded<i style="width:85%"></i><b>3.40 s</b></div>
+<div class="bar">Simulated<i style="width:55.25%"></i><b>2.21 s</b></div>
+</div>
+<p>Across ten right turns, the simulated cars took about <strong>1.19 seconds less</strong> on average to turn from 10° to 80°. In a lesson, that could make a turning car appear to clear the lane too soon.</p>
+<h3>Errors with the simulator’s usual settings</h3>
+<table aria-label="Errors on held-out recordings">
+<thead><tr><th>Average error</th><th>Following<br>47 clips · 5 s</th><th>Right turns<br>10 clips · 8 s</th></tr></thead>
+<tbody>
+<tr><td>Position over the clip</td><td>2.76 m</td><td>3.64 m</td></tr>
+<tr><td>Position at the end</td><td>7.32 m</td><td>10.05 m</td></tr>
+<tr><td>Speed</td><td>1.61 m/s</td><td>1.16 m/s</td></tr>
+<tr><td>Peak braking</td><td>0.45 m/s²</td><td>0.59 m/s²</td></tr>
+<tr><td>Time of peak braking</td><td>1.88 s (4 pairs)</td><td>1.13 s (3 pairs)</td></tr>
+<tr><td>Gap to the car ahead</td><td>1.77 m</td><td>—</td></tr>
+<tr><td>Turn duration</td><td>—</td><td>1.19 s</td></tr>
+</tbody></table>
+<p class="note">Lower is closer to the recording. Position error measures the distance between the recorded and simulated rear axle positions. Other errors are absolute differences. We averaged each clip first and gave each clip equal weight. Dashes mark measures that don’t apply.</p>
+<h3>Did the model brake at the right time?</h3>
+<p>In 11 following clips the recorded driver braked at least 1 m/s². The simulator did so in only <strong>4 of those 11</strong> and in two other clips where the driver did less. In the turns, it matched all three braking events but flagged six extra ones.</p>
+<p class="note">We measured peak slowing over half a second. We compared its timing only when both cars in a recorded and simulated pair reached the threshold. This test uses a different threshold from the lesson’s hard-braking screen.</p>
+<h3>Could it recognize a close approach?</h3>
+<p>None of the 47 following clips crossed our conflict threshold. We separately searched for a challenging example and found one qualifying clip outside the original sample.</p>
+<div class="limit"><p><strong>The model missed that event.</strong> The recorded cars closed to a gap of 3.86 m. The two simulated cars stayed at least 15.40 m apart. Even when we updated the lead car from the recording every half second, the model missed the threshold.</p></div>
+<details><summary>How we defined a conflict</summary>
+<p>For vehicles moving along the same lane, we divided the front-to-back gap by the closing speed when the follower was faster. We flagged a projected time to contact below 1.5 seconds, or an overlap. This is a screening rule under constant speeds. The recorded minimum was 1.33 s, compared with 6.37 s simulated and 1.67 s when replaying the lead car.</p>
+<p>The separate search used sessions from the test group, excluded overlapping clips, and required at least 0.8 m/s of slowing over half a second. The example was selected because it contained a conflict. One example can reveal a failure, but it cannot establish a detection rate.</p>
+</details>
+<details><summary>How we selected and recreated the drives</summary>
+<p>We screened the US logs in a local set of 47 nuPlan v1.1 test files. We selected up to three examples of each type per file, in chronological order, checking turns first. Starts in a file had to be more than 10 seconds apart. The result was 105 clips from 35 files. We grouped files by recording start time, then split by the parity of a SHA-256 hash of that time. The calibration set contained 42 following clips and six turns from 11 sessions.</p>
+<p>We used the <a href="https://nuplan-devkit.readthedocs.io/en/latest/">nuPlan data format</a> and sampled the recording car’s pose and speed every 0.1 s. We aligned the initial rear axle and heading to the simulator, used the recorded starting speed, assumed dry pavement and started steering, yaw rate and actuator history at zero. Each traffic car’s preferred speed initially equaled its starting speed. No student launch or Flow-Planner replay was scored.</p>
+<p><b>Following.</b> We required a straight path, a starting speed of 5–17.88 m/s, a 4–32 m starting gap and the same nearest vehicle ahead throughout. We matched vehicle boxes to the closest sensor frames within 45 ms. We preserved the initial longitudinal gap when substituting the simulator’s car lengths. Both cars then ran under the simulator’s traffic model. A separate test refreshed the leader every 0.5 s and reduced the follower’s position error to 2.57 m, while gap error rose to 2.55 m.</p>
+<p><b>Turning.</b> We selected moving right turns close to 90° with a straight approach, starting speeds of 4.5–16 m/s and no full stop. We used the last second of the recorded path to locate the outgoing road, then placed the fixed Seacrest right-turn curve there. We scored a single turning traffic car. Turn duration runs from 10° to 80° of heading change. This test gives the model the intended route and uses future geometry, so it cannot measure how well it predicts intent.</p>
+<p>The road shapes, surrounding traffic and controls differ from the original streets. The recordings measure separate parts of the lesson. They do not reproduce the complete three-car driveway encounter.</p>
+</details>
+<details><summary>Calibration, uncertainty and a simple comparison</summary>
+<p>Following the principle of separating model fitting from evaluation in <a href="https://ops.fhwa.dot.gov/publications/fhwahop18036/introduction.htm">FHWA’s microsimulation guidance</a>, we tested three preferred speeds on the calibration clips only. We multiplied the subject car’s initial speed by 1.00, 1.15 or 1.30, capped at 55 mph. The lowest mean speed error selected 1.30 for following and 1.00 for turns.</p>
+<p>On the held-out following clips the alternative lowered speed error from 1.61 to 1.32 m/s and position error from 2.76 to 2.53 m. It matched only three of the 11 recorded braking events. We kept the simulator’s original settings. The table above reports those original settings.</p>
+<p>Continuing straight at the starting speed gave a mean position error of 3.20 m for following and 10.80 m for turns. The turning comparison favors the simulator because it knows the route. For turns the constant-speed baseline actually estimated speed more closely, with an error of 1.06 m/s.</p>
+<p>Resampling whole test sessions 2,000 times gave approximate 95% intervals of 2.17–3.20 m for average following position error and 2.82–4.53 m for turns. Only seven sessions contributed turns. These intervals describe uncertainty in this selected sample.</p>
+</details>
+</section>
+<section id="checks">
+<h2>Did the simulator follow its own equations?</h2>
+<p>The checks ran the driving functions from the <a href="https://github.com/xgtdwg/seacrest-traffic-lab/blob/032446aa7ed8c5e3137e9c5e365f3f8d587e9198/index.html">lesson version we tested</a>. They test calculations and numerical stability. A pass can’t establish that the chosen vehicle parameters match a real car.</p>
+<table class="checks" aria-label="Numerical verification results">
+<thead><tr><th>Check</th><th>What happened</th></tr></thead><tbody>
+<tr><td>Acceleration</td><td>Across 67,500 integration steps, no filtered drive or brake command exceeded the model’s limits. No steering limit violations occurred.</td></tr>
+<tr><td>Grip</td><td>Both axles stayed inside their combined braking and turning force limits. The highest measured use was 100%.</td></tr>
+<tr><td>Stopping</td><td>All 12 idealized straight stops matched the constant-deceleration calculation within 0.001 m.</td></tr>
+<tr><td>Collision geometry</td><td>All 1,006 rectangle pairs agreed with an independent polygon calculation on contact and distance within 10⁻⁸ m.</td></tr>
+<tr><td>Smaller timesteps</td><td><b>Mixed.</b> All 13 tested start times kept the same collision or no-collision outcome. One peak braking result changed by 0.80 m/s² when we halved both the control interval and the physics step.</td></tr>
+<tr><td>Extreme starts</td><td>All 15 runs produced finite values. The turning car left the pavement in four and touched a lane line on dry pavement at 55 mph.</td></tr>
+</tbody></table>
+<details><summary>Stopping distances and force checks</summary>
+<p>The simplified prediction is <i>d</i> = <i>v</i>² / (2 μ <i>g</i>), with gravity 9.81 m/s², a level road and full braking available immediately. We tested 5, 10, 15 and 24.59 m/s on three surfaces. Starting at 15 m/s on dry pavement gave 13.49 m with full braking already applied and 15.13 m starting with the actuator at rest. Neither includes driver reaction time.</p>
+<p>For the force tests, we combined five starting speeds, five signed acceleration requests and three steering-rate requests across dry, wet and icy settings. Each three-second case used 300 physics steps. We checked both normal loads, the sum of the loads, the force vector on each axle, total horizontal acceleration, steering angle and steering rate. The largest requests (−99 and +90 m/s²) intentionally exceeded actuator capacity.</p>
+</details>
+<details><summary>Collision checks, extreme starts and timestep sensitivity</summary>
+<p>We compared the simulator with <a href="https://shapely.readthedocs.io/en/stable/reference/shapely.distance.html">Shapely polygon distances</a> for 1,000 seeded random pairs and six exact or near-contact cases. This verifies static geometry. A brief overlap between sampled frames could still go undetected.</p>
+<p>At Exit B, we tested the turning traffic car from 0, 1, 20, 40 and 55 mph on each surface. It left the road at 55 mph on wet pavement and at 20, 40 and 55 mph on ice. Those are model outcomes under deliberately difficult starts.</p>
+<p>We replayed 13 departure times from 0 to 12 seconds, including two collisions. Changing only the physics step from 10 to 5 milliseconds changed maximum position by 0.030 m and peak blue-car braking by 0.013 m/s² at most. Halving both the control and physics steps changed position by up to 0.195 m. Position comparisons cover the first five seconds after departure or stop at the earlier collision.</p>
+<p>With an 8.0 s departure, peak braking rose from 6.88 to 7.68 m/s². That exceeds our diagnostic tolerance of 0.50 m/s². We chose this tolerance for diagnosis after inspecting the results. It has no established safety meaning. The fine-step run kept the same planning horizon and traffic replan period, and recomputed the controller gains. Sampling, controller behavior and the physics integrator can all contribute.</p>
+</details>
+</section>
+<section id="model">
+<h2>How the lesson works</h2>
+<h3>What makes a car slow down?</h3>
+<p>An adapted <a href="https://mtreiber.de/MicroApplet/IDM.html">Intelligent Driver Model</a> uses the driver’s preferred speed, distance to the vehicle ahead and closing speed. Cars anticipating a right turn aim for up to 4.2 m/s near the entrance. The simulator also checks whether the student’s projected path will occupy a traffic lane.</p>
+<p>For feedback, the simulator repeats the traffic with the purple car waiting. The hard-braking screen appears only if the blue car brakes at least 3 m/s² harder for three consecutive 0.1 s samples before contact. That is a teaching rule. The recorded-driver study did not validate this cutoff.</p>
+<h3>How does the car move?</h3>
+<p>A <a href="https://underactuated.mit.edu/lqr.html">linear quadratic regulator</a> tracks a three-second plan by adjusting acceleration and steering rate. A dynamic bicycle model represents the front and rear axles, sideways motion and rotation. Turning and braking draw on the same tire grip.</p>
+<details><summary>Equations and model settings</summary>
+<p>The car-following request in m/s² is <code>1 − (v/v₀)⁴ − (s*/max(s,1))² − A</code>. Here <i>v</i> is speed, <i>v₀</i> is the current target, <i>s</i> is the gap in meters and <i>A</i> anticipates a turn. The desired gap in meters is <code>s* = 1 + 1.5v + v(v − v_lead)/(2√2)</code> with speeds in m/s. The planner limits negative speeds to zero.</p>
+<p>The tracker penalizes position, heading, speed, steering error and control effort. Traffic replans every 0.5 s. The student car requests 2.8 m/s² for 1.5 seconds in Lesson 1, then replans every 0.1 s. Free practice lets students change that starting request.</p>
+<p>We use mass 1,500 kg, wheelbase 2.7 m and yaw inertia 2,500 kg·m². Longitudinal requests are clipped to −10 through +3.5 m/s² before a 0.2 s actuator lag. Steering angle is limited to 0.56 rad and steering rate to 0.60 rad/s.</p>
+<p>At each axle the combined force obeys <code>√(Fₓ² + Fᵧ²) ≤ μ F_z</code>. Grip coefficients are 0.85, 0.50 and 0.15 for dry, wet and icy settings. Slip angles produce lateral forces that are scaled to this limit. The model transfers weight between axles during acceleration and braking.</p>
+<p>After rotating the front forces by the wheel angle, the car’s acceleration is the sum of axle forces divided by mass. Yaw acceleration is <code>(a Fᵧ,front − b Fᵧ,rear) / I_z</code>, with axle distances 1.215 and 1.485 m from the center of mass. The simulator integrates velocity in world coordinates, then rotates it back into the car’s frame.</p>
+</details>
+<h3>Where did the map and traffic come from?</h3>
+<p>The map approximates Seacrest Field and A Street from <a href="https://gis.lincoln.ne.gov/image/rest/services/Aerials/Aerial2026/MapServer">Lincoln and Lancaster County aerial imagery</a>. Lane widths of 3.45 m and the turn curves are modeling choices. The optional traffic waves use a 120-second peak cycle from <a href="https://www.lincoln.ne.gov/files/sharedassets/public/v/1/ltu/transportation/traffic-engineering/green-light-lincoln/phase2-final-report.pdf">Green Light Lincoln’s 2019 study</a>. Group sizes, arrival times and turns are estimates. Lesson 1 uses two fixed cars.</p>
+<h3>Who chose the replay’s departure time?</h3>
+<p>We set the comparison car to leave at 10.5 seconds. <a href="https://github.com/DiffusionAD/Flow-Planner">Flow-Planner</a> takes over at 12 seconds. The A10.7 constraint checks a two-second preview against the exit and curb lane. This prerecorded simulation uses a different vehicle controller and simulated traffic. It can illustrate an alternative, but it does not establish an optimal departure time.</p>
+</section>
+<footer><a href="index.html">← Return to the lesson</a><span>Seacrest Traffic Lab · Pilot evaluation</span></footer>
+</main>
+</body>
+</html>
